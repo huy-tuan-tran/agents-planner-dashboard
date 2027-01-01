@@ -1,0 +1,12 @@
+{
+	"name": "@agent-planner/core",
+	"private": true,
+	"type": "module",
+	"description": "Logic shared by the apps, by layer: src/types, src/storage (data on disk), src/domain (rules), src/integrations (terminals, the daemon). Imports only point down that list.",
+	"exports": {
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"typecheck": "bun --bun tsc -p ."
+	}
+}

@@ -1,0 +1,4 @@
+setupAgentStartupPolicy: wait-for-setup
+scripts:
+  setup: |
+    if [ -n "$AGENT_PLANNER_HOME" ]; then bun "$AGENT_PLANNER_HOME/apps/cli/worktree-setup.ts"; else echo "agent-planner: AGENT_PLANNER_HOME not set, links skipped"; fi

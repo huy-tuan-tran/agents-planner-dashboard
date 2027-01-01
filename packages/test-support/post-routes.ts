@@ -1,0 +1,45 @@
+// Every POST route has the same guard (same Origin, the x-dashboard header, the right content type). One table covers them all:
+// e2e/core/hardening.test.ts checks the guard on each route, so a route's own tests only cover what is special about it, and
+// apps/server/test/core/hardening.test.ts fails when apps/server/src/router.ts gains a POST route that is not listed here.
+export const POST_ROUTES = [
+	'/api/comments',
+	'/api/comments/direct',
+	'/api/comments/edit',
+	'/api/comment-images?plan=tera', // the upload route resolves the plan before its guard, so it needs one that exists
+	'/api/pickup/nudge',
+	'/api/chat/send',
+	'/api/chat/key',
+	'/api/chat/prompt',
+	'/api/chat/start',
+	'/api/chat/control',
+	'/api/chat/clear',
+	'/api/chat/resume-conversation',
+	'/api/chat/attach?plan=tera', // raw image bytes, like the comment screenshot upload
+	'/api/chat/image?plan=tera', // raw image bytes: a pasted image of the terminal Main session chat
+	'/api/ask/start',
+	'/api/ask/answer',
+	'/api/ask/chat',
+	'/api/ask/save',
+	'/api/ask/control',
+	'/api/ask/main',
+	'/api/peers/show',
+	'/api/pending/move',
+	'/api/handoff/start',
+	'/api/pending/click-proof',
+	'/api/pending/complete-session',
+	'/api/brainstorm/add',
+	'/api/brainstorm/move',
+	'/api/brainstorm/transform',
+	'/api/brainstorm/delete',
+	'/api/brainstorm/ready',
+	'/api/data/prune',
+	'/api/autopilot',
+	'/api/autopilot/extend',
+	'/api/plans/status',
+	'/api/plans/verify-choice',
+	'/api/plans/delete',
+	'/api/projects/manage',
+	'/api/projects/setup',
+	'/api/session/start',
+	'/api/session/stop',
+];

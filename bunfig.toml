@@ -1,0 +1,7 @@
+# Every `bun test` run, even a bare one, loads packages/test-support/setup.ts first (a throwaway data folder holding the default plan).
+# With --parallel (what the package scripts pass) each test file runs isolated, so each file gets a data folder of its own.
+[test]
+preload = ["./packages/test-support/setup.ts"]
+# A skill's local eval cases (skills/<name>/evals/, ignored by git) hold fixture projects whose own tests fail on purpose; harness-eval.ts
+# runs them, never this suite (test/runner/groups.ts skips the folder too).
+pathIgnorePatterns = ["skills/*/evals/**"]

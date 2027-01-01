@@ -1,0 +1,19 @@
+{
+	"name": "@agent-planner/server",
+	"private": true,
+	"type": "module",
+	"description": "The local dashboard server: HTTP, WebSocket and SSE on 127.0.0.1, serving apps/web.",
+	"scripts": {
+		"typecheck": "bun --bun tsc -p ."
+	},
+	"dependencies": {
+		"@agent-planner/core": "workspace:*",
+		"ws": "^8.22.0"
+	},
+	"devDependencies": {
+		"@types/ws": "^8.18.2"
+	},
+	"chatEngineDependencies": {
+		"@anthropic-ai/claude-agent-sdk": "0.3.328"
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"name": "@agent-planner/hooks",
+	"private": true,
+	"type": "module",
+	"description": "The Claude Code hooks (session start and end, the reminder, the finish check).",
+	"scripts": {
+		"typecheck": "bun --bun tsc -p ."
+	},
+	"dependencies": {
+		"@agent-planner/core": "workspace:*"
+	}
+}
