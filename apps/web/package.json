@@ -1,0 +1,22 @@
+{
+	"name": "@agent-planner/web",
+	"private": true,
+	"type": "module",
+	"description": "The dashboard pages: one Svelte app (ui/) that Vite builds to public/dist/app.{js,css}, and the chat frames' libraries copied to public/dist/vendor/ (vite.vendor.config.ts); public/ holds the two page shells, the not-built notice and the stylesheet.",
+	"scripts": {
+		"build": "bun --bun vite build && bun --bun vite build -c vite.vendor.config.ts",
+		"typecheck": "bun --bun tsc -p tsconfig.node.json && bun --bun svelte-check --tsconfig tsconfig.json"
+	},
+	"dependencies": {
+		"@agent-planner/core": "workspace:*"
+	},
+	"devDependencies": {
+		"@sveltejs/vite-plugin-svelte": "^6.0.0",
+		"chart.js": "4.6.1",
+		"katex": "0.18.10",
+		"mermaid": "12.3.0",
+		"svelte": "^5.0.0",
+		"svelte-check": "^4.7.8",
+		"vite": "^7.0.0"
+	}
+}

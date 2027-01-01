@@ -1,0 +1,13 @@
+# No slash: a workspace's node_modules can be a symlink (a worktree links the main checkout's), and node_modules/ matches folders only.
+node_modules
+apps/web/public/dist/
+.runtime/
+/plans/
+dashboard.db*
+.DS_Store
+# A skill's test cases (skills/<name>/evals/) stay on the machine that runs them: they measure the skill and are not part of it.
+skills/*/evals/
+.agents/dashboard
+# Claude Code's folder is local (settings.local.json, worktrees); its one tracked entry is .claude/skills, a link to skills/ (as is .agents/skills).
+.claude/*
+!.claude/skills

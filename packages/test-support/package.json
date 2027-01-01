@@ -1,0 +1,12 @@
+{
+	"name": "@agent-planner/test-support",
+	"private": true,
+	"type": "module",
+	"description": "Shared test code: the preload that gives every test file its own data folder, the helpers (free port, waits, timing, PNG bytes) and the stand-ins for orca, tmux and herdr. Only test files import it.",
+	"exports": {
+		"./*": "./*"
+	},
+	"scripts": {
+		"typecheck": "bun --bun tsc -p ."
+	}
+}

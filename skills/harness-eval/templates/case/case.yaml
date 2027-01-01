@@ -1,0 +1,9 @@
+schema_version: "1.2"
+name: example-case-name
+expected_outcome: |
+  Replace this: what a session that followed the harness leaves behind, in plain words (the plan's data, the commands it ran, what its final
+  message says). Written from the user's review: the thing they rejected or corrected, and the right behaviour instead.
+rules: [rule:4]
+tags: [agent-planner, from-review]
+context:
+  scaffold_script: place-files.sh

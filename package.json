@@ -1,0 +1,40 @@
+{
+	"name": "agent-planner-dashboard",
+	"private": true,
+	"type": "module",
+	"description": "Local dashboard for tracking an agent's plan, pending review, pickup and docs in any project. A Bun monorepo: apps/ (server, web, cli, hooks) on top of packages/core.",
+	"engines": {
+		"bun": ">=1.4"
+	},
+	"workspaces": ["apps/*", "packages/*"],
+	"bin": {
+		"agent-planner-init": "apps/cli/init.ts"
+	},
+	"scripts": {
+		"build": "bun run --cwd apps/web build",
+		"prepare": "bun run --cwd apps/web build || true",
+		"up": "bun apps/cli/daemon.ts up",
+		"start": "bun apps/cli/daemon.ts start",
+		"stop": "bun apps/cli/daemon.ts stop",
+		"status": "bun apps/cli/daemon.ts status",
+		"test": "bun test/runner/run.ts --all",
+		"test:unit": "bun test/runner/run.ts --unit",
+		"test:e2e": "bun test/runner/run.ts --e2e",
+		"test:e2e-feature": "bun test/runner/run.ts --e2e-feature",
+		"test:chat-engine": "bun test/runner/run.ts --chat-engine",
+		"test:changed": "bun test/runner/run.ts --changed",
+		"test:feature": "bun test/runner/run.ts --feature",
+		"test:list": "bun test/runner/run.ts --list",
+		"test:explain": "bun test/runner/run.ts --explain",
+		"typecheck": "bun run --filter '@agent-planner/*' typecheck && bun --bun tsc -p ."
+	},
+	"devDependencies": {
+		"@agent-planner/core": "workspace:*",
+		"@agent-planner/test-support": "workspace:*",
+		"@types/bun": "^1.4.4",
+		"@types/ws": "^8.18.2",
+		"svelte": "^5.0.0",
+		"typescript": "~6",
+		"ws": "^8.22.0"
+	}
+}

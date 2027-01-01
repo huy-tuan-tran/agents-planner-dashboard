@@ -1,0 +1,12 @@
+{
+	"name": "@agent-planner/cli",
+	"private": true,
+	"type": "module",
+	"description": "The command-line tools agents and the user run (plan, pending, docs, ...).",
+	"scripts": {
+		"typecheck": "bun --bun tsc -p ."
+	},
+	"dependencies": {
+		"@agent-planner/core": "workspace:*"
+	}
+}

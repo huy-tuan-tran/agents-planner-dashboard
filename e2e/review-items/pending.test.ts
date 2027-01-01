@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, test } from 'bun:test';
+import { fileURLToPath } from 'node:url';
+import { PNG } from '@agent-planner/test-support/png.ts';
+import { captured, defined } from '@agent-planner/test-support/values.ts';
+import { QUESTION_BODY } from '@agent-planner/test-support/question-card.ts';
+
+const dir = mkdtempSync(path.join(tmpdir(), 'dashboard-pending-'));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'apps/cli/pending.ts');
+
+test('CLI add writes a pending file and never opens the database', () => {
+	const root = mkdtempSync(path.join(dir, 'cli-'));
+	const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { env: { ...process.env, DASHBOARD_ROOT: root, CLAUDE_CODE_SESSION_ID: 'test-session' }, encoding: 'utf8' });
+	const noTrace = run('add', 'review', 'CLI report', '--body', 'hello');
+	assert.equal(noTrace.status, 2);
+	assert.match(noTrace.stderr, /missing trace id/);
+	const added = run('add', 'review', 'CLI report', '--body', 'hello', '--trace', 'new');
+	assert.equal(added.status, 0);
+	const alias = run('add', 'report', 'Alias report', '--body', 'hello', '--trace', 'new');
+	assert.equal(alias.status, 0, '`add report` still works');
+	assert.match(alias.stderr, /now `add review`.*reports\.ts add/);
+	assert.match(readFileSync(path.join(root, 'pending', `${alias.stdout.trim().split(/\s+/)[1]}.md`), 'utf8'), /kind: review/);
+	assert.ok(!existsSync(path.join(root, 'reports')), 'the inbox never writes to the Reports library');
+	const id = defined(added.stdout.trim().split(/\s+/)[1], 'the new item id');
+	const trace = captured(/trace (tr_[a-z0-9]+)/, added.stdout);
+	assert.match(readFileSync(path.join(root, 'pending', `${id}.md`), 'utf8'), new RegExp(`trace: ${trace}`));
+	assert.match(readFileSync(path.join(root, 'pending', `${id}.md`), 'utf8'), /kind: review/);
+	assert.match(run('list').stdout, /\[pending\]/);
+	assert.equal(run('add', 'note', 'x', '--body', 'y', '--trace', 'new').status, 1);
+	assert.equal(run('add', 'review').status, 2);
+	const ticket = run('add', 'ticket', 'Approve this', '--body', 'y', '--trace', 'new');
+	assert.equal(ticket.status, 2, 'a ticket is made only by improve.ts propose');
+	assert.match(ticket.stderr, /improve\.ts propose/);
+	assert.equal(run('done', id).status, 1, 'pending item cannot be marked done');
+	assert.equal(run('done', '../x').status, 2);
+	assert.ok(!existsSync(path.join(root, 'dashboard.db')));
+});
+
+test('pending.ts add: a same-titled item after an archived one gets a fresh id, and an image in the body works on it', () => {
+	const root = mkdtempSync(path.join(dir, 'cli-unique-'));
+	const image = path.join(root, 'before-x.png');
+	writeFileSync(image, PNG);
+	const env = { ...process.env, DASHBOARD_ROOT: root, CLAUDE_CODE_SESSION_ID: 'unique-session' };
+	const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { env, encoding: 'utf8' });
+	const first = run('add', 'question', 'Same title', '--body', `${QUESTION_BODY}\none\n\n![shot](${image})`, '--trace', 'new');
+	assert.equal(first.status, 0, first.stderr);
+	const id = defined(first.stdout.trim().split(/\s+/)[1], 'the new item id');
+	assert.equal(spawnSync(process.execPath, [cli, 'done', id], { env, encoding: 'utf8' }).status, 1, 'not in pickup yet');
+	rmSync(path.join(root, 'pending', `${id}.md`));
+	writeFileSync(path.join(root, 'done', `${id}.md`), '---\nkind: question\ntitle: Same title\n---\nold');
+	const second = run('add', 'question', 'Same title', '--body', `${QUESTION_BODY}\ntwo\n\n![shot](${image})`, '--trace', 'new');
+	assert.equal(second.status, 0, second.stderr);
+	assert.equal(second.stdout.trim().split(/\s+/)[1], `${id}-2`);
+	assert.match(second.stdout, /1 image\(s\) embedded/);
+	assert.match(readFileSync(path.join(root, 'pending', `${id}-2.md`), 'utf8'), /!\[shot\]\(attachments\/before-x\.png\)/);
+	assert.ok(existsSync(path.join(root, 'attachments', `${id}-2`, 'before-x.png')));
+});

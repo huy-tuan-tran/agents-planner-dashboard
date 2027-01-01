@@ -1,0 +1,12 @@
+{
+	"env": {
+		"AGENT_PLANNER_HOME": "<absolute path to the agent-planner-dashboard code repo>",
+		"AGENT_PLANNER_DATA": "<absolute path to <project>/.agents/dashboard>"
+	},
+	"hooks": {
+		"UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "bun \"$AGENT_PLANNER_HOME/apps/hooks/remind.ts\"", "timeout": 5 }] }],
+		"Stop": [{ "hooks": [{ "type": "command", "command": "bun \"$AGENT_PLANNER_HOME/apps/hooks/finish-check.ts\"", "timeout": 10 }] }],
+		"SessionStart": [{ "hooks": [{ "type": "command", "command": "bun \"$AGENT_PLANNER_HOME/apps/hooks/session-start.ts\"", "timeout": 15 }] }],
+		"SessionEnd": [{ "hooks": [{ "type": "command", "command": "bun \"$AGENT_PLANNER_HOME/apps/hooks/session-end.ts\"", "timeout": 10 }] }]
+	}
+}
